@@ -1,0 +1,864 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>溫溼度計算器</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef3f2; --panel:#ffffff; --panel2:#f4f8f7; --ink:#14201e; --muted:#5b6d69;
+    --line:#d7e2df; --teal:#0e7c72; --teal-dark:#0a5c55; --amber:#d97706; --red:#c2410c;
+    --blue:#2563eb; --violet:#7c3aed; --track:#dbe7e4; --shadow:0 10px 30px rgba(16,42,38,.08);
+    --warn-bg:#fff4e5; --warn-ink:#8a4b08; --ok-bg:#e7f5f1;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0c1413; --panel:#15201e; --panel2:#1a2926; --ink:#e8f1ef; --muted:#9db3ae;
+      --line:#2a3d39; --teal:#2dd4bf; --teal-dark:#5eead4; --amber:#fbbf24; --red:#fb923c;
+      --blue:#60a5fa; --violet:#c4b5fd; --track:#2a3d39; --shadow:0 10px 30px rgba(0,0,0,.35);
+      --warn-bg:#3a2a12; --warn-ink:#fcd9a0; --ok-bg:#12332d;
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    line-height:1.55;
+  }
+  .wrap{max-width:1120px;margin:0 auto;padding:20px 16px 48px}
+  .lead{margin:4px 2px 18px}
+  .lead h1{font-size:clamp(22px,4.5vw,32px);line-height:1.25;margin:0 0 6px;font-weight:900;letter-spacing:.01em}
+  .lead p{margin:0;color:var(--muted);font-size:15px;max-width:44em}
+  .grid{display:grid;grid-template-columns:400px 1fr;gap:16px;align-items:start}
+  @media (max-width:860px){.grid{grid-template-columns:1fr}}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:20px}
+  .panel h2{font-size:17px;margin:0 0 4px;font-weight:700}
+  .panel .sub{color:var(--muted);font-size:13.5px;margin:0 0 16px}
+
+  .ctl{padding:14px 0;border-top:1px solid var(--line)}
+  .ctl:first-of-type{border-top:none;padding-top:2px}
+  .ctl-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+  .ctl-head label{font-weight:700;font-size:15.5px}
+  .ctl-head label small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}
+  .numbox{display:flex;align-items:baseline;gap:4px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:4px 10px 4px 12px;flex:none}
+  .numbox input{
+    width:74px;border:none;background:transparent;color:var(--ink);text-align:right;
+    font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:22px;font-weight:600;min-height:40px;padding:0;
+  }
+  .numbox input:focus{outline:none}
+  .numbox:focus-within{border-color:var(--teal);box-shadow:0 0 0 3px color-mix(in srgb,var(--teal) 25%,transparent)}
+  .numbox .unit{color:var(--muted);font-size:13px;font-weight:500}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px;background:transparent;margin:0;cursor:pointer}
+  input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:var(--track)}
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:30px;height:30px;border-radius:50%;margin-top:-11px;
+    background:var(--panel);border:3px solid var(--teal);box-shadow:0 2px 8px rgba(0,0,0,.2);
+  }
+  input[type=range]::-moz-range-track{height:8px;border-radius:99px;background:var(--track)}
+  input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--panel);border:3px solid var(--teal)}
+  .ticks{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:-4px;font-family:"IBM Plex Mono",monospace}
+  .err{display:none;background:var(--warn-bg);color:var(--warn-ink);border-radius:12px;padding:10px 14px;font-size:14px;margin-top:12px}
+  .err.show{display:block}
+
+  .presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .presets span{width:100%;font-size:13px;color:var(--muted)}
+  .chip{
+    border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:99px;
+    padding:8px 14px;font-size:14px;font-family:inherit;cursor:pointer;min-height:40px;
+  }
+  .chip:hover,.chip:focus-visible{border-color:var(--teal);color:var(--teal-dark)}
+  details.adv{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+  details.adv summary{cursor:pointer;font-size:14px;color:var(--muted);min-height:36px;display:flex;align-items:center}
+  .adv-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0}
+  .adv-row label{font-size:14.5px}
+  .adv-row label small{display:block;color:var(--muted);font-size:12.5px}
+
+  .results{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  @media (max-width:560px){.results{grid-template-columns:1fr}}
+  .rcard{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:16px 16px 14px;position:relative;overflow:hidden}
+  .rcard::before{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:var(--accent,var(--teal))}
+  .rcard .name{font-size:14.5px;font-weight:700;display:flex;align-items:baseline;gap:6px}
+  .rcard .name .sym{color:var(--muted);font-weight:500;font-size:12.5px;font-family:"IBM Plex Mono",monospace}
+  .rcard .val{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:clamp(34px,6vw,44px);font-weight:600;line-height:1.15;margin:4px 0 2px;color:var(--accent,var(--teal-dark))}
+  .rcard .val small{font-size:18px;color:var(--muted)}
+  .rcard .note{font-size:13px;color:var(--muted);margin:0}
+  .rcard.wet{--accent:var(--teal)} .rcard.dew{--accent:var(--blue)} .rcard.feel{--accent:var(--amber)}
+
+  .interp{margin-top:14px;background:var(--ok-bg);border-radius:14px;padding:14px 16px;font-size:14.5px}
+  .interp p{margin:0 0 6px} .interp p:last-child{margin-bottom:0}
+  .interp b{font-weight:700}
+  .interp .flag{color:var(--warn-ink);font-weight:700}
+
+  .scale{margin-top:20px}
+  .scale h3,.chartbox h3{font-size:14.5px;margin:0 0 10px;font-weight:700}
+  .bar{position:relative;height:14px;border-radius:99px;background:linear-gradient(90deg,#3b82f6,#22c55e 38%,#eab308 62%,#f97316 82%,#dc2626)}
+  .marker{position:absolute;top:50%;width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid #333;transform:translate(-50%,-50%);box-shadow:0 1px 5px rgba(0,0,0,.35)}
+  .scale-labels{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;font-family:"IBM Plex Mono",monospace;margin-top:6px}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;font-size:13.5px}
+  .legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:2px solid rgba(0,0,0,.25)}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+  @media (max-width:860px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--panel)}
+  .stat .k{font-size:13px;color:var(--muted)}
+  .stat .v{font-family:"IBM Plex Mono",monospace;font-size:21px;font-weight:600;margin:2px 0}
+  .stat .v small{font-size:12.5px;color:var(--muted)}
+  .stat .d{font-size:12.5px;color:var(--muted);margin:0}
+
+  .below{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;align-items:start}
+  @media (max-width:860px){.below{grid-template-columns:1fr}}
+  .chartbox svg{width:100%;height:auto;display:block}
+  .chart-legend{display:flex;gap:16px;font-size:13px;color:var(--muted);margin-top:6px;flex-wrap:wrap}
+  .chart-legend i{display:inline-block;width:16px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+
+  textarea{
+    width:100%;min-height:152px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);
+    color:var(--ink);font-family:"IBM Plex Mono",monospace;font-size:14.5px;padding:12px;resize:vertical;line-height:1.7;
+  }
+  textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px color-mix(in srgb,var(--teal) 25%,transparent)}
+  .btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .btn{
+    border:1px solid var(--teal);background:var(--teal);color:#fff;border-radius:12px;padding:10px 18px;
+    font-size:14.5px;font-weight:700;font-family:inherit;cursor:pointer;min-height:44px;
+  }
+  @media (prefers-color-scheme: dark){.btn{color:#06231f}}
+  .btn.ghost{background:transparent;color:var(--teal-dark)}
+  .btn:active{transform:translateY(1px)}
+  .batch-out{margin-top:14px;overflow:hidden}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;font-family:"IBM Plex Mono",monospace}
+  th,td{padding:7px 6px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+  th{color:var(--muted);font-family:"Noto Sans TC",sans-serif;font-weight:700;font-size:12.5px}
+  th:first-child,td:first-child{text-align:left}
+  tr.bad td{color:var(--red)}
+  tr.flagged td:last-child{color:var(--warn-ink);font-weight:700}
+  .batch-msg{font-size:13.5px;color:var(--muted);margin-top:10px}
+  @media (max-width:480px){
+    table{font-size:12.5px} th,td{padding:6px 3px}
+    .hide-sm{display:none}
+  }
+
+  .dual{margin-top:16px}
+  .dual-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+  .loc{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--panel2);min-width:0}
+  .loc.out{--loc:var(--amber)} .loc.in{--loc:var(--teal)}
+  .loc-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+  .loc-head h3{margin:0;font-size:17px;display:flex;align-items:center;gap:8px}
+  .loc-head h3 small{font-weight:400;color:var(--muted);font-size:12.5px}
+  .dot{width:12px;height:12px;border-radius:50%;background:var(--loc);flex:none}
+  .bring{
+    border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:99px;
+    padding:6px 12px;font-size:12.5px;font-family:inherit;cursor:pointer;min-height:36px;
+  }
+  .bring:hover,.bring:focus-visible{border-color:var(--loc);color:var(--ink)}
+  .dctl{padding:10px 0 2px;border-top:1px solid var(--line)}
+  .dctl-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .dctl-head label{font-weight:700;font-size:14.5px}
+  .loc .numbox{min-width:0}
+  .loc .numbox input{width:64px;font-size:20px;min-height:36px;min-width:0}
+  .loc input[type=range]{height:36px;min-width:0}
+  .loc input[type=range]::-webkit-slider-thumb{border-color:var(--loc)}
+  .loc input[type=range]::-moz-range-thumb{border-color:var(--loc)}
+  .dres-list{margin-top:10px;border-top:2px solid var(--loc)}
+  .dres{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line)}
+  .dres:last-child{border-bottom:none}
+  .dres .k{font-size:14px;color:var(--muted)}
+  .dres .v{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:24px;font-weight:600;line-height:1.2}
+  .dres .v small{font-size:13px;color:var(--muted)}
+  .dres.key .v{color:var(--loc)}
+  .eff{
+    margin-top:14px;background:var(--ok-bg);border-radius:16px;padding:18px;
+    display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 28px;align-items:center;
+  }
+  .eff .pct{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:clamp(40px,8vw,56px);font-weight:600;color:var(--teal-dark);line-height:1.05}
+  .eff .pct small{font-size:20px;color:var(--muted)}
+  .eff-cap{font-size:13.5px;color:var(--muted);font-weight:700;margin-top:2px}
+  .eff h3{margin:0 0 4px;font-size:16px}
+  .eff p{margin:0 0 4px;font-size:14.5px}
+  .eff p:last-child{margin-bottom:0}
+  .eff .formula{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13.5px;color:var(--muted);overflow-wrap:anywhere}
+  .eff .flag{color:var(--warn-ink);font-weight:700}
+  .eff .flag:empty{display:none}
+  @media (max-width:700px){
+    .dual-grid{gap:10px}
+    .loc{padding:12px 10px}
+    .loc-head h3{font-size:16px}
+    .dctl-head{flex-direction:column;align-items:stretch;gap:4px}
+    .loc .numbox{width:100%;justify-content:flex-end}
+    .loc .numbox input{flex:1;min-width:0;width:auto;font-size:19px}
+    .dres{flex-direction:column;align-items:flex-start;gap:0;padding:6px 0}
+    .dres .v{font-size:22px}
+    .eff{padding:14px;gap:6px 16px}
+  }
+
+  .notes{margin-top:16px}
+  .notes h2{font-size:16px;margin:0 0 10px}
+  .notes ul{margin:0;padding-left:20px;color:var(--muted);font-size:14px}
+  .notes li{margin-bottom:7px}
+  .notes code{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--ink);background:var(--panel2);padding:1px 6px;border-radius:6px}
+  .notes b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="lead">
+    <h1>輸入溫溼度與風速，即時換算</h1>
+    <p>拖動滑桿或直接打數字，濕球溫度、露點溫度與預估體感溫度會自動更新。中段有戶外／舍內對照，可直接看水簾降溫效率；下方還有批次計算，可一次貼上多筆感測器資料。</p>
+  </div>
+
+  <div class="grid">
+    <!-- 輸入 -->
+    <section class="panel" aria-label="輸入">
+      <h2>輸入資料</h2>
+      <p class="sub">乾球溫度、相對濕度、風速三個值就夠了。</p>
+
+      <div class="ctl">
+        <div class="ctl-head">
+          <label for="tNum">乾球溫度<small>一般溫度計讀數</small></label>
+          <div class="numbox"><input id="tNum" type="number" inputmode="decimal" step="0.1" value="30" aria-label="乾球溫度（攝氏）"><span class="unit">°C</span></div>
+        </div>
+        <input id="tRange" type="range" min="-10" max="45" step="0.1" value="30" aria-label="乾球溫度滑桿">
+        <div class="ticks"><span>-10</span><span>10</span><span>25</span><span>45 °C</span></div>
+      </div>
+
+      <div class="ctl">
+        <div class="ctl-head">
+          <label for="rhNum">相對濕度<small>RH，0–100</small></label>
+          <div class="numbox"><input id="rhNum" type="number" inputmode="decimal" step="1" value="70" aria-label="相對濕度（百分比）"><span class="unit">%</span></div>
+        </div>
+        <input id="rhRange" type="range" min="1" max="100" step="0.5" value="70" aria-label="相對濕度滑桿">
+        <div class="ticks"><span>1</span><span>30</span><span>60</span><span>100 %</span></div>
+      </div>
+
+      <div class="ctl">
+        <div class="ctl-head">
+          <label for="vNum">風速<small>影響體感溫度；室內約 0.2–0.5</small></label>
+          <div class="numbox"><input id="vNum" type="number" inputmode="decimal" step="0.1" value="1.0" aria-label="風速（公尺每秒）"><span class="unit">m/s</span></div>
+        </div>
+        <input id="vRange" type="range" min="0" max="15" step="0.1" value="1" aria-label="風速滑桿">
+        <div class="ticks"><span>0</span><span>3</span><span>8</span><span>15 m/s</span></div>
+      </div>
+
+      <div class="err" id="errBox" role="alert"></div>
+
+      <div class="presets">
+        <span>快速帶入範例情境：</span>
+        <button class="chip" data-preset="28,85,1.0">水簾舍夏季</button>
+        <button class="chip" data-preset="34,70,2.0">戶外酷熱</button>
+        <button class="chip" data-preset="25,55,0.3">舒適室內</button>
+        <button class="chip" data-preset="16,70,3.0">冬季有風</button>
+      </div>
+
+      <details class="adv">
+        <summary>進階設定（氣壓）</summary>
+        <div class="adv-row">
+          <label for="pNum">大氣壓力<small>濕球迭代計算用，平地預設 1013.25</small></label>
+          <div class="numbox"><input id="pNum" type="number" inputmode="decimal" step="1" value="1013.25" aria-label="大氣壓力（百帕）"><span class="unit">hPa</span></div>
+        </div>
+      </details>
+    </section>
+
+    <!-- 結果 -->
+    <section class="panel" aria-label="計算結果">
+      <h2>計算結果</h2>
+      <p class="sub" id="echoLine">—</p>
+
+      <div class="results" aria-live="polite">
+        <div class="rcard wet">
+          <div class="name">濕球溫度 <span class="sym">T<sub>wb</sub></span></div>
+          <div class="val"><span id="rWet">—</span><small> °C</small></div>
+          <p class="note">蒸發冷卻（水簾）能降到的理論下限</p>
+        </div>
+        <div class="rcard dew">
+          <div class="name">露點溫度 <span class="sym">T<sub>d</sub></span></div>
+          <div class="val"><span id="rDew">—</span><small> °C</small></div>
+          <p class="note">空氣冷到這個溫度開始結露</p>
+        </div>
+        <div class="rcard feel">
+          <div class="name">預估體感溫度 <span class="sym">AT</span></div>
+          <div class="val"><span id="rFeel">—</span><small> °C</small></div>
+          <p class="note">含濕度與風速，陰影下的人體感受</p>
+        </div>
+      </div>
+
+      <div class="interp" id="interp" aria-live="polite"></div>
+
+      <div class="scale">
+        <h3>四個溫度在同一把尺上</h3>
+        <div class="bar" id="scaleBar">
+          <div class="marker" id="mDew" style="border-color:#2563eb" title="露點"></div>
+          <div class="marker" id="mWet" style="border-color:#0e7c72" title="濕球"></div>
+          <div class="marker" id="mDry" style="border-color:#374151" title="乾球"></div>
+          <div class="marker" id="mFeel" style="border-color:#d97706" title="體感"></div>
+        </div>
+        <div class="scale-labels"><span id="scaleMin">—</span><span id="scaleMax">—</span></div>
+        <div class="legend">
+          <span><i style="background:#2563eb"></i>露點 <b id="lDew">—</b></span>
+          <span><i style="background:#0e7c72"></i>濕球 <b id="lWet">—</b></span>
+          <span><i style="background:#374151"></i>乾球 <b id="lDry">—</b></span>
+          <span><i style="background:#d97706"></i>體感 <b id="lFeel">—</b></span>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="k">濕球壓差（T − T<sub>wb</sub>）</div>
+          <div class="v"><span id="sDep">—</span> <small>°C</small></div>
+          <p class="d" id="sDepNote">蒸發冷卻的可用空間</p>
+        </div>
+        <div class="stat">
+          <div class="k">水蒸氣壓 e</div>
+          <div class="v"><span id="sE">—</span> <small>hPa</small></div>
+          <p class="d">空氣中實際水氣壓力</p>
+        </div>
+        <div class="stat">
+          <div class="k">絕對濕度</div>
+          <div class="v"><span id="sAH">—</span> <small>g/m³</small></div>
+          <p class="d">每立方公尺空氣含水量</p>
+        </div>
+        <div class="stat">
+          <div class="k">溫溼度指數 THI</div>
+          <div class="v"><span id="sTHI">—</span></div>
+          <p class="d">畜舍熱緊迫常用指標（未含風速）</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 戶外／舍內對照 -->
+  <section class="panel dual" aria-label="戶外與舍內對照">
+    <h2>戶外／舍內對照（水簾效率）</h2>
+    <p class="sub">同一時間量測戶外與舍內各一組，乾球溫度與相對濕度必須同點、同時間。氣壓沿用上方進階設定。</p>
+
+    <div class="dual-grid">
+      <div class="loc out">
+        <div class="loc-head">
+          <h3><span class="dot"></span>戶外 <small>水簾進氣側</small></h3>
+          <button class="bring" data-bring="outdoor" title="把上方單組計算的數值帶入戶外欄">帶入上方</button>
+        </div>
+        <div class="dctl">
+          <div class="dctl-head">
+            <label for="oT">乾球溫度</label>
+            <div class="numbox"><input id="oT" type="number" inputmode="decimal" step="0.1" value="34" aria-label="戶外乾球溫度（攝氏）"><span class="unit">°C</span></div>
+          </div>
+          <input id="oTR" type="range" min="-10" max="45" step="0.1" value="34" aria-label="戶外乾球溫度滑桿">
+        </div>
+        <div class="dctl">
+          <div class="dctl-head">
+            <label for="oRH">相對濕度</label>
+            <div class="numbox"><input id="oRH" type="number" inputmode="decimal" step="1" value="60" aria-label="戶外相對濕度（百分比）"><span class="unit">%</span></div>
+          </div>
+          <input id="oRHR" type="range" min="1" max="100" step="0.5" value="60" aria-label="戶外相對濕度滑桿">
+        </div>
+        <div class="dctl">
+          <div class="dctl-head">
+            <label for="oV">風速</label>
+            <div class="numbox"><input id="oV" type="number" inputmode="decimal" step="0.1" value="2.0" aria-label="戶外風速（公尺每秒）"><span class="unit">m/s</span></div>
+          </div>
+          <input id="oVR" type="range" min="0" max="15" step="0.1" value="2" aria-label="戶外風速滑桿">
+        </div>
+        <div class="dres-list">
+          <div class="dres key"><span class="k">濕球溫度</span><span class="v"><span id="oWet">—</span><small> °C</small></span></div>
+          <div class="dres"><span class="k">露點溫度</span><span class="v"><span id="oDew">—</span><small> °C</small></span></div>
+          <div class="dres"><span class="k">體感溫度</span><span class="v"><span id="oFeel">—</span><small> °C</small></span></div>
+          <div class="dres"><span class="k">THI</span><span class="v"><span id="oTHI">—</span></span></div>
+        </div>
+      </div>
+
+      <div class="loc in">
+        <div class="loc-head">
+          <h3><span class="dot"></span>舍內 <small>豬隻高度</small></h3>
+          <button class="bring" data-bring="indoor" title="把上方單組計算的數值帶入舍內欄">帶入上方</button>
+        </div>
+        <div class="dctl">
+          <div class="dctl-head">
+            <label for="iT">乾球溫度</label>
+            <div class="numbox"><input id="iT" type="number" inputmode="decimal" step="0.1" value="29" aria-label="舍內乾球溫度（攝氏）"><span class="unit">°C</span></div>
+          </div>
+          <input id="iTR" type="range" min="-10" max="45" step="0.1" value="29" aria-label="舍內乾球溫度滑桿">
+        </div>
+        <div class="dctl">
+          <div class="dctl-head">
+            <label for="iRH">相對濕度</label>
+            <div class="numbox"><input id="iRH" type="number" inputmode="decimal" step="1" value="85" aria-label="舍內相對濕度（百分比）"><span class="unit">%</span></div>
+          </div>
+          <input id="iRHR" type="range" min="1" max="100" step="0.5" value="85" aria-label="舍內相對濕度滑桿">
+        </div>
+        <div class="dctl">
+          <div class="dctl-head">
+            <label for="iV">風速</label>
+            <div class="numbox"><input id="iV" type="number" inputmode="decimal" step="0.1" value="1.2" aria-label="舍內風速（公尺每秒）"><span class="unit">m/s</span></div>
+          </div>
+          <input id="iVR" type="range" min="0" max="15" step="0.1" value="1.2" aria-label="舍內風速滑桿">
+        </div>
+        <div class="dres-list">
+          <div class="dres key"><span class="k">濕球溫度</span><span class="v"><span id="iWet">—</span><small> °C</small></span></div>
+          <div class="dres"><span class="k">露點溫度</span><span class="v"><span id="iDew">—</span><small> °C</small></span></div>
+          <div class="dres"><span class="k">體感溫度</span><span class="v"><span id="iFeel">—</span><small> °C</small></span></div>
+          <div class="dres"><span class="k">THI</span><span class="v"><span id="iTHI">—</span></span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="err" id="dualErr" role="alert"></div>
+
+    <div class="eff">
+      <div>
+        <div class="pct"><span id="effPct">—</span><small> %</small></div>
+        <div class="eff-cap">水簾降溫效率</div>
+      </div>
+      <div>
+        <h3 id="effHead">—</h3>
+        <p id="effText">—</p>
+        <p class="formula" id="effFormula">—</p>
+        <p class="flag" id="dualFlag"></p>
+      </div>
+    </div>
+  </section>
+
+  <div class="below">
+    <section class="panel chartbox" aria-label="濕度變化曲線">
+      <h2>濕度變高時，會發生什麼事</h2>
+      <p class="sub" id="chartSub">固定目前的溫度與風速，只改變相對濕度。</p>
+      <svg id="chart" viewBox="0 0 520 300" role="img" aria-label="濕球溫度與體感溫度隨相對濕度變化的曲線圖"></svg>
+      <div class="chart-legend">
+        <span><i style="background:var(--teal)"></i>濕球溫度</span>
+        <span><i style="background:var(--amber)"></i>預估體感溫度</span>
+        <span><i style="background:var(--blue)"></i>露點溫度</span>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="批次計算">
+      <h2>批次計算</h2>
+      <p class="sub">每行一筆，格式：<b>溫度, 濕度, 風速</b>（風速可省略，省略時用上方風速）。可直接從 Excel 貼上三欄資料。</p>
+      <textarea id="batchIn" spellcheck="false" aria-label="批次輸入，每行一筆溫度濕度風速">30, 70, 1.0
+28, 85, 1.2
+26, 80, 0.8
+34, 65, 2.5
+18, 95, 0.5</textarea>
+      <div class="btnrow">
+        <button class="btn" id="batchRun">計算全部</button>
+        <button class="btn ghost" id="batchCsv">下載 CSV</button>
+        <button class="btn ghost" id="batchCopy">複製結果</button>
+      </div>
+      <div class="batch-out" id="batchOut"></div>
+      <p class="batch-msg" id="batchMsg"></p>
+    </section>
+  </div>
+
+  <section class="panel notes" aria-label="公式與說明">
+    <h2>公式與使用說明</h2>
+    <ul>
+      <li><b>露點溫度</b>：Magnus 近似式，常數 17.625 / 243.04。相對濕度須大於 0，RH = 0 時露點無定義。</li>
+      <li><b>濕球溫度</b>：物理迭代法（二分法反解乾濕球平衡式 <code>e = e<sub>s</sub>(T<sub>wb</sub>) − γ(T − T<sub>wb</sub>)</code>，γ = 0.00066 × 氣壓），高濕區比經驗式穩定；結果恆滿足 露點 ≤ 濕球 ≤ 乾球。</li>
+      <li><b>預估體感溫度</b>：澳洲氣象局（Bureau of Meteorology）apparent temperature 公式（Steadman 模型）：<code>AT = T + 0.33e − 0.70v − 4.00</code>，其中 e 為水蒸氣壓（hPa）、v 為風速（m/s）。此為陰影下、輕裝活動的人體感受估計，不含日照輻射；大太陽下實際感受會更高。</li>
+      <li><b>THI</b>：<code>(1.8T + 32) − (0.55 − 0.0055·RH)(1.8T − 26)</code>，僅由溫溼度決定，不同物種與生長階段的熱緊迫門檻不同，請依場內標準判讀。</li>
+      <li><b>水簾降溫效率</b>：<code>(戶外乾球 − 舍內乾球) ÷ (戶外乾球 − 戶外濕球) × 100%</code>。分母是蒸發冷卻理論上最多能降的幅度，舍內溫度與戶外濕球的差距就是還沒用掉的空間。戶外接近飽和（濕球壓差小於 0.5 °C）時分母太小，效率數字會失真，頁面會改為不判讀；效率超過 100% 表示舍內已低於戶外濕球，通常是兩處量測時間或位置不一致，或有水簾以外的降溫，先查感測器再下結論。</li>
+      <li><b>感測器防呆</b>：RH ≥ 98% 時標記「近飽和」，水簾舍常見感測器結露或卡死，建議先查感測器再採信數值；批次計算也會標出無效列。</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* ---------- 核心公式 ---------- */
+  function esHpa(t){ return 6.105 * Math.exp((17.27 * t) / (237.7 + t)); }        // Magnus 飽和蒸氣壓 hPa
+  function dewPoint(t, rh){                                                        // Magnus 17.625/243.04
+    var g = Math.log(rh / 100) + (17.625 * t) / (243.04 + t);
+    return (243.04 * g) / (17.625 - g);
+  }
+  function wetBulb(t, rh, p){                                                      // 二分法迭代
+    var e = (rh / 100) * esHpa(t);
+    var gamma = 0.00066 * p;
+    var lo = -60, hi = t;
+    for (var i = 0; i < 80; i++){
+      var mid = 0.5 * (lo + hi);
+      var f = esHpa(mid) - gamma * (t - mid) - e;
+      if (f > 0) hi = mid; else lo = mid;
+    }
+    return 0.5 * (lo + hi);
+  }
+  function apparent(t, rh, v){                                                     // 澳洲氣象局 AT
+    var e = (rh / 100) * esHpa(t);
+    return t + 0.33 * e - 0.70 * v - 4.00;
+  }
+  function thi(t, rh){ return (1.8 * t + 32) - (0.55 - 0.0055 * rh) * (1.8 * t - 26); }
+
+  function calc(t, rh, v, p){
+    var e = (rh / 100) * esHpa(t);
+    return {
+      t: t, rh: rh, v: v, e: e,
+      td: dewPoint(t, rh),
+      twb: wetBulb(t, rh, p),
+      at: apparent(t, rh, v),
+      thi: thi(t, rh),
+      ah: 216.7 * e / (t + 273.15)
+    };
+  }
+  function fmt(x, d){ return (x == null || !isFinite(x)) ? "—" : x.toFixed(d == null ? 1 : d); }
+
+  /* ---------- 判讀文字 ---------- */
+  function feelBand(at){
+    if (at < 10)  return "偏冷，風一吹更明顯";
+    if (at < 18)  return "涼爽";
+    if (at < 26)  return "舒適範圍";
+    if (at < 32)  return "偏熱，開始出汗散熱";
+    if (at < 38)  return "炎熱，長時間活動要注意補水與休息";
+    if (at < 45)  return "非常炎熱，熱傷害風險明顯上升";
+    return "極端炎熱，避免戶外重勞動";
+  }
+  function dewBand(td){
+    if (td < 10)  return "空氣乾燥";
+    if (td < 16)  return "乾爽舒適";
+    if (td < 18)  return "略感悶";
+    if (td < 21)  return "悶熱黏膩";
+    return "非常悶，汗很難蒸發";
+  }
+  function depBand(dep){
+    if (dep >= 6)   return "蒸發冷卻空間大，水簾效果好";
+    if (dep >= 3)   return "蒸發冷卻仍有效";
+    if (dep >= 1.5) return "蒸發冷卻空間有限，降溫幅度小";
+    return "接近飽和，蒸發冷卻幾乎無效，靠通風換氣為主";
+  }
+
+  /* ---------- 主計算 ---------- */
+  var tNum=$("tNum"), rhNum=$("rhNum"), vNum=$("vNum"), pNum=$("pNum");
+  var tRange=$("tRange"), rhRange=$("rhRange"), vRange=$("vRange");
+  var last = null;
+
+  function readInputs(){
+    return {
+      t: parseFloat(tNum.value), rh: parseFloat(rhNum.value),
+      v: parseFloat(vNum.value), p: parseFloat(pNum.value)
+    };
+  }
+  function validate(x){
+    if (!isFinite(x.t) || !isFinite(x.rh) || !isFinite(x.v) || !isFinite(x.p)) return "請輸入完整數字。";
+    if (x.t < -40 || x.t > 60) return "乾球溫度超出合理範圍（−40 至 60 °C），請檢查輸入。";
+    if (x.rh <= 0) return "相對濕度必須大於 0：RH = 0 時露點無定義。若感測器回傳 0，多半是故障或斷線。";
+    if (x.rh > 100) return "相對濕度超過 100%，請檢查單位（若資料是 0–1 小數格式，請先乘以 100）。";
+    if (x.v < 0 || x.v > 40) return "風速超出合理範圍（0 至 40 m/s）。";
+    if (x.p < 700 || x.p > 1100) return "氣壓超出合理範圍（700 至 1100 hPa）。";
+    return "";
+  }
+
+  function update(){
+    var x = readInputs();
+    var err = validate(x);
+    var errBox = $("errBox");
+    if (err){
+      errBox.textContent = err; errBox.classList.add("show");
+      return;
+    }
+    errBox.classList.remove("show");
+
+    // 同步滑桿（超出滑桿範圍時停在端點，計算仍用輸入值）
+    tRange.value = Math.min(45, Math.max(-10, x.t));
+    rhRange.value = Math.min(100, Math.max(1, x.rh));
+    vRange.value = Math.min(15, Math.max(0, x.v));
+
+    var r = calc(x.t, x.rh, x.v, x.p);
+    last = r;
+
+    $("echoLine").textContent = "乾球 " + fmt(r.t) + " °C · 相對濕度 " + fmt(r.rh, 0) + "% · 風速 " + fmt(r.v) + " m/s";
+    $("rWet").textContent = fmt(r.twb);
+    $("rDew").textContent = fmt(r.td);
+    $("rFeel").textContent = fmt(r.at);
+
+    var dep = r.t - r.twb;
+    var flags = "";
+    if (r.rh >= 98) flags += "<p class='flag'>⚠ 相對濕度 ≥ 98%（近飽和）：先確認感測器是否結露或卡死，再採信這筆數值。</p>";
+    if (r.t - r.td < 2) flags += "<p class='flag'>⚠ 乾球與露點只差 " + fmt(r.t - r.td) + " °C，表面溫度稍低就容易結露。</p>";
+
+    $("interp").innerHTML =
+      "<p>體感約 <b>" + fmt(r.at) + " °C</b>（" + feelBand(r.at) + "）；露點 " + fmt(r.td) + " °C，屬於「" + dewBand(r.td) + "」。</p>" +
+      "<p>濕球壓差 <b>" + fmt(dep) + " °C</b>：" + depBand(dep) + "。</p>" + flags;
+
+    // 溫度尺
+    var vals = [r.td, r.twb, r.t, r.at];
+    var lo = Math.floor(Math.min.apply(null, vals) - 2);
+    var hi = Math.ceil(Math.max.apply(null, vals) + 2);
+    if (hi - lo < 10){ var mid = (hi + lo) / 2; lo = Math.floor(mid - 5); hi = Math.ceil(mid + 5); }
+    function pos(v){ return ((v - lo) / (hi - lo) * 100).toFixed(2) + "%"; }
+    $("mDew").style.left = pos(r.td);
+    $("mWet").style.left = pos(r.twb);
+    $("mDry").style.left = pos(r.t);
+    $("mFeel").style.left = pos(r.at);
+    $("scaleMin").textContent = lo + " °C";
+    $("scaleMax").textContent = hi + " °C";
+    $("lDew").textContent = fmt(r.td) + " °C";
+    $("lWet").textContent = fmt(r.twb) + " °C";
+    $("lDry").textContent = fmt(r.t) + " °C";
+    $("lFeel").textContent = fmt(r.at) + " °C";
+
+    $("sDep").textContent = fmt(dep);
+    $("sDepNote").textContent = depBand(dep);
+    $("sE").textContent = fmt(r.e);
+    $("sAH").textContent = fmt(r.ah);
+    $("sTHI").textContent = fmt(r.thi);
+
+    drawChart(r, x.p);
+  }
+
+  /* ---------- 濕度曲線圖 ---------- */
+  function drawChart(r, p){
+    var W = 520, H = 300, L = 46, R = 14, T = 16, B = 36;
+    var pts = { twb: [], at: [], td: [] };
+    var ymin = Infinity, ymax = -Infinity;
+    for (var rh = 10; rh <= 100; rh += 2){
+      var c = calc(r.t, rh, r.v, p);
+      pts.twb.push([rh, c.twb]); pts.at.push([rh, c.at]); pts.td.push([rh, c.td]);
+      ymin = Math.min(ymin, c.td, c.twb, c.at);
+      ymax = Math.max(ymax, c.td, c.twb, c.at);
+    }
+    ymin = Math.floor(ymin - 1); ymax = Math.ceil(ymax + 1);
+    if (ymax - ymin < 8) ymax = ymin + 8;
+    function X(rh){ return L + (rh - 10) / 90 * (W - L - R); }
+    function Y(v){ return T + (ymax - v) / (ymax - ymin) * (H - T - B); }
+    function line(arr){ return arr.map(function(q, i){ return (i ? "L" : "M") + X(q[0]).toFixed(1) + " " + Y(q[1]).toFixed(1); }).join(" "); }
+
+    var s = "";
+    // 格線與 y 軸
+    var step = (ymax - ymin) > 24 ? 10 : 5;
+    for (var gy = Math.ceil(ymin / step) * step; gy <= ymax; gy += step){
+      s += "<line x1='" + L + "' y1='" + Y(gy) + "' x2='" + (W - R) + "' y2='" + Y(gy) + "' stroke='var(--line)' stroke-width='1'/>";
+      s += "<text x='" + (L - 6) + "' y='" + (Y(gy) + 4) + "' text-anchor='end' font-size='11' fill='var(--muted)' font-family='IBM Plex Mono,monospace'>" + gy + "</text>";
+    }
+    // x 軸
+    [10, 30, 50, 70, 90, 100].forEach(function(rh){
+      s += "<text x='" + X(rh) + "' y='" + (H - 18) + "' text-anchor='middle' font-size='11' fill='var(--muted)' font-family='IBM Plex Mono,monospace'>" + rh + "</text>";
+    });
+    s += "<text x='" + ((L + W - R) / 2) + "' y='" + (H - 2) + "' text-anchor='middle' font-size='11.5' fill='var(--muted)'>相對濕度 RH (%)</text>";
+    s += "<text x='17' y='" + ((T + H - B) / 2) + "' text-anchor='middle' font-size='11.5' fill='var(--muted)' transform='rotate(-90 17 " + ((T + H - B) / 2) + ")'>溫度 °C</text>";
+    // 目前濕度參考線
+    if (r.rh >= 10){
+      s += "<line x1='" + X(r.rh) + "' y1='" + T + "' x2='" + X(r.rh) + "' y2='" + (H - B) + "' stroke='var(--muted)' stroke-width='1' stroke-dasharray='4 4' opacity='0.7'/>";
+    }
+    s += "<path d='" + line(pts.td) + "' fill='none' stroke='#2563eb' stroke-width='2.5' stroke-linejoin='round'/>";
+    s += "<path d='" + line(pts.twb) + "' fill='none' stroke='#0e7c72' stroke-width='2.5' stroke-linejoin='round'/>";
+    s += "<path d='" + line(pts.at) + "' fill='none' stroke='#d97706' stroke-width='2.5' stroke-linejoin='round'/>";
+    if (r.rh >= 10){
+      s += "<circle cx='" + X(r.rh) + "' cy='" + Y(r.td) + "' r='4.5' fill='#2563eb' stroke='#fff' stroke-width='1.5'/>";
+      s += "<circle cx='" + X(r.rh) + "' cy='" + Y(r.twb) + "' r='4.5' fill='#0e7c72' stroke='#fff' stroke-width='1.5'/>";
+      s += "<circle cx='" + X(r.rh) + "' cy='" + Y(r.at) + "' r='4.5' fill='#d97706' stroke='#fff' stroke-width='1.5'/>";
+    }
+    $("chart").innerHTML = s;
+    $("chartSub").textContent = "固定乾球 " + fmt(r.t) + " °C、風速 " + fmt(r.v) + " m/s，只改變相對濕度；虛線是目前的 " + fmt(r.rh, 0) + "%。";
+  }
+
+  /* ---------- 輸入事件 ---------- */
+  function bindPair(num, range){
+    range.addEventListener("input", function(){ num.value = range.value; update(); });
+    num.addEventListener("input", update);
+  }
+  bindPair(tNum, tRange); bindPair(rhNum, rhRange); bindPair(vNum, vRange);
+  pNum.addEventListener("input", function(){ update(); updateDual(); });
+
+  document.querySelectorAll("[data-preset]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var a = btn.getAttribute("data-preset").split(",");
+      tNum.value = a[0]; rhNum.value = a[1]; vNum.value = a[2];
+      update();
+    });
+  });
+
+  /* ---------- 批次計算 ---------- */
+  var batchRows = [];
+  function runBatch(){
+    var x = readInputs();
+    var defV = isFinite(x.v) ? x.v : 0;
+    var p = (isFinite(x.p) && x.p >= 700 && x.p <= 1100) ? x.p : 1013.25;
+    var lines = $("batchIn").value.split(/\r?\n/);
+    batchRows = [];
+    var html = "<table><thead><tr><th>乾球 °C</th><th>RH %</th><th class='hide-sm'>風速</th><th>濕球 °C</th><th>露點 °C</th><th>體感 °C</th><th>備註</th></tr></thead><tbody>";
+    var nOk = 0, nBad = 0, nFlag = 0;
+
+    lines.forEach(function(raw){
+      var line = raw.trim();
+      if (!line) return;
+      var parts = line.split(/[\s,;\t]+/).filter(Boolean);
+      var t = parseFloat(parts[0]), rh = parseFloat(parts[1]);
+      var v = parts.length >= 3 ? parseFloat(parts[2]) : defV;
+      if (!isFinite(t) && !isFinite(rh)) return; // 表頭列直接略過
+      var problem = "";
+      if (!isFinite(t) || !isFinite(rh) || !isFinite(v)) problem = "格式錯誤";
+      else if (t < -40 || t > 60) problem = "溫度超出範圍";
+      else if (rh <= 0 || rh > 100) problem = "濕度超出範圍";
+      else if (v < 0 || v > 40) problem = "風速超出範圍";
+
+      if (problem){
+        nBad++;
+        batchRows.push({ t: parts[0] || "", rh: parts[1] || "", v: parts[2] || "", twb: "", td: "", at: "", note: problem });
+        html += "<tr class='bad'><td>" + esc(parts[0] || "—") + "</td><td>" + esc(parts[1] || "—") + "</td><td class='hide-sm'>" + esc(parts[2] || "—") +
+                "</td><td>—</td><td>—</td><td>—</td><td>" + problem + "</td></tr>";
+        return;
+      }
+      var r = calc(t, rh, v, p);
+      var note = rh >= 98 ? "近飽和，查感測器" : "";
+      if (note) nFlag++;
+      nOk++;
+      batchRows.push({ t: t, rh: rh, v: v, twb: +r.twb.toFixed(2), td: +r.td.toFixed(2), at: +r.at.toFixed(2), note: note });
+      html += "<tr" + (note ? " class='flagged'" : "") + "><td>" + fmt(t) + "</td><td>" + fmt(rh, 0) + "</td><td class='hide-sm'>" + fmt(v) +
+              "</td><td>" + fmt(r.twb) + "</td><td>" + fmt(r.td) + "</td><td>" + fmt(r.at) + "</td><td>" + (note || "OK") + "</td></tr>";
+    });
+
+    html += "</tbody></table>";
+    if (nOk + nBad === 0){
+      $("batchOut").innerHTML = "";
+      $("batchMsg").textContent = "沒有可計算的資料列，請確認格式：每行「溫度, 濕度, 風速」。";
+      return;
+    }
+    $("batchOut").innerHTML = html;
+    $("batchMsg").textContent = "完成 " + nOk + " 筆" +
+      (nFlag ? "，其中 " + nFlag + " 筆近飽和（RH ≥ 98%）已標記" : "") +
+      (nBad ? "，" + nBad + " 筆無效已標紅" : "") + "。";
+  }
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
+  function batchCsvText(){
+    var rows = [["乾球溫度_C", "相對濕度_pct", "風速_m_s", "濕球溫度_C", "露點溫度_C", "預估體感溫度_C", "備註"]];
+    batchRows.forEach(function(r){ rows.push([r.t, r.rh, r.v, r.twb, r.td, r.at, r.note]); });
+    return rows.map(function(r){ return r.join(","); }).join("\n");
+  }
+
+  $("batchRun").addEventListener("click", runBatch);
+  $("batchCsv").addEventListener("click", function(){
+    if (!batchRows.length) runBatch();
+    if (!batchRows.length) return;
+    var blob = new Blob(["\uFEFF" + batchCsvText()], { type: "text/csv;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "溫溼度計算結果.csv";
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  });
+  $("batchCopy").addEventListener("click", function(){
+    if (!batchRows.length) runBatch();
+    if (!batchRows.length) return;
+    var text = batchCsvText();
+    function done(){ $("batchMsg").textContent = "結果已複製，可貼到 Excel 或訊息中。"; }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+    } else { fallbackCopy(text); done(); }
+  });
+  function fallbackCopy(text){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    ta.remove();
+  }
+
+  /* ---------- 戶外／舍內對照 ---------- */
+  var dualLocs = {
+    outdoor: { t: $("oT"), rh: $("oRH"), v: $("oV"), tr: $("oTR"), rhr: $("oRHR"), vr: $("oVR"),
+               wet: $("oWet"), dew: $("oDew"), feel: $("oFeel"), thi: $("oTHI") },
+    indoor:  { t: $("iT"), rh: $("iRH"), v: $("iV"), tr: $("iTR"), rhr: $("iRHR"), vr: $("iVR"),
+               wet: $("iWet"), dew: $("iDew"), feel: $("iFeel"), thi: $("iTHI") }
+  };
+
+  function effBand(eff){
+    if (eff > 100) return "超過理論上限，先查量測";
+    if (eff >= 85) return "接近理論上限";
+    if (eff >= 70) return "效率良好";
+    if (eff >= 50) return "效率偏低";
+    if (eff >= 0)  return "效率明顯偏低";
+    return "舍內比戶外還熱";
+  }
+  function effAdvice(eff){
+    if (eff > 100) return "";
+    if (eff >= 85) return "水簾與通風配合良好，維持供水均勻與定期清洗即可。";
+    if (eff >= 70) return "屬可接受範圍；想再壓低舍內溫度，先看水簾供水是否均勻、風速是否足夠。";
+    if (eff >= 50) return "建議檢查水簾供水均勻度、結垢堵塞、風機風量與舍體漏風。";
+    if (eff >= 0)  return "優先檢查水簾是否真的有水、供水量、風機運轉與進氣是否短路。";
+    return "舍內熱負荷過高或通風不足，先確認風機與進氣口狀態。";
+  }
+
+  function updateDual(){
+    var p = parseFloat(pNum.value);
+    function readLoc(loc){
+      return { t: parseFloat(loc.t.value), rh: parseFloat(loc.rh.value), v: parseFloat(loc.v.value) };
+    }
+    var o = readLoc(dualLocs.outdoor), i = readLoc(dualLocs.indoor);
+    var errO = validate({ t: o.t, rh: o.rh, v: o.v, p: p });
+    var errI = validate({ t: i.t, rh: i.rh, v: i.v, p: p });
+    var errBox = $("dualErr");
+    if (errO || errI){
+      errBox.textContent = [errO ? "戶外：" + errO : "", errI ? "舍內：" + errI : ""].filter(Boolean).join(" ");
+      errBox.classList.add("show");
+      return;
+    }
+    errBox.classList.remove("show");
+
+    function syncAndFill(loc, x, r){
+      loc.tr.value = Math.min(45, Math.max(-10, x.t));
+      loc.rhr.value = Math.min(100, Math.max(1, x.rh));
+      loc.vr.value = Math.min(15, Math.max(0, x.v));
+      loc.wet.textContent = fmt(r.twb);
+      loc.dew.textContent = fmt(r.td);
+      loc.feel.textContent = fmt(r.at);
+      loc.thi.textContent = fmt(r.thi);
+    }
+    var ro = calc(o.t, o.rh, o.v, p);
+    var ri = calc(i.t, i.rh, i.v, p);
+    syncAndFill(dualLocs.outdoor, o, ro);
+    syncAndFill(dualLocs.indoor, i, ri);
+
+    var flags = [];
+    if (o.rh >= 98) flags.push("戶外相對濕度 ≥ 98%（近飽和），先確認感測器是否結露或卡死");
+    if (i.rh >= 98) flags.push("舍內相對濕度 ≥ 98%（近飽和），先確認感測器是否結露或卡死");
+    $("dualFlag").textContent = flags.length ? "⚠ " + flags.join("；") + "。" : "";
+
+    var denom = ro.t - ro.twb;   // 戶外濕球壓差：蒸發冷卻理論最大降幅
+    var drop = ro.t - ri.t;      // 實際降幅
+    var gap = ri.t - ro.twb;     // 舍內距理論下限
+    if (denom < 0.5){
+      $("effPct").textContent = "—";
+      $("effHead").textContent = "戶外接近飽和，效率無法判讀";
+      $("effText").textContent = "戶外濕球壓差只有 " + fmt(denom) + " °C，蒸發冷卻幾乎沒有空間，分母太小算出的效率會失真。" +
+        "舍內目前 " + fmt(ri.t) + " °C，與戶外濕球 " + fmt(ro.twb) + " °C 相差 " + fmt(gap) + " °C，此時降溫靠通風換氣與風速為主。";
+      $("effFormula").textContent = "戶外乾球 " + fmt(ro.t) + " − 戶外濕球 " + fmt(ro.twb) + " ＝ 濕球壓差 " + fmt(denom) + " °C（< 0.5 °C，不計算效率）";
+      return;
+    }
+    var eff = drop / denom * 100;
+    $("effPct").textContent = fmt(eff, 0);
+    $("effHead").textContent = effBand(eff);
+    var gapText = gap >= 0
+      ? "舍內 " + fmt(ri.t) + " °C 距戶外濕球 " + fmt(ro.twb) + " °C（理論下限）還差 " + fmt(gap) + " °C。"
+      : "舍內 " + fmt(ri.t) + " °C 已低於戶外濕球 " + fmt(ro.twb) + " °C 共 " + fmt(-gap) + " °C，超出蒸發冷卻理論下限，請確認兩處感測器位置與量測時間是否一致，或是否有水簾以外的降溫來源。";
+    $("effText").textContent = gapText + effAdvice(eff);
+    $("effFormula").textContent = "（戶外 " + fmt(ro.t) + " − 舍內 " + fmt(ri.t) + "）÷（戶外 " + fmt(ro.t) +
+      " − 戶外濕球 " + fmt(ro.twb) + "）× 100% ＝ " + fmt(eff, 0) + "%";
+  }
+
+  Object.keys(dualLocs).forEach(function(key){
+    var loc = dualLocs[key];
+    [[loc.t, loc.tr], [loc.rh, loc.rhr], [loc.v, loc.vr]].forEach(function(pair){
+      pair[1].addEventListener("input", function(){ pair[0].value = pair[1].value; updateDual(); });
+      pair[0].addEventListener("input", updateDual);
+    });
+  });
+  document.querySelectorAll("[data-bring]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var loc = dualLocs[btn.getAttribute("data-bring")];
+      loc.t.value = tNum.value; loc.rh.value = rhNum.value; loc.v.value = vNum.value;
+      updateDual();
+    });
+  });
+
+  update();
+  updateDual();
+  runBatch();
+})();
+</script>
+</body>
+</html>
