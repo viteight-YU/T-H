@@ -89,7 +89,38 @@
   .rcard .val{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:clamp(34px,6vw,44px);font-weight:600;line-height:1.15;margin:4px 0 2px;color:var(--accent,var(--teal-dark))}
   .rcard .val small{font-size:18px;color:var(--muted)}
   .rcard .note{font-size:13px;color:var(--muted);margin:0}
-  .rcard.wet{--accent:var(--teal)} .rcard.dew{--accent:var(--blue)} .rcard.feel{--accent:var(--amber)}
+  .rcard.wet{--accent:var(--teal)} .rcard.dew{--accent:var(--blue)}
+  .rcard.thi{--accent:var(--teal)}
+  .rcard.thi.thi-warn{--accent:var(--amber);background:var(--warn-bg)}
+  .rcard.thi.thi-danger{--accent:var(--red);background:color-mix(in srgb,var(--red) 12%,var(--panel2))}
+  .badge{display:inline-block;font-size:12.5px;font-weight:700;border-radius:99px;padding:2px 10px;vertical-align:2px;margin-left:6px;background:var(--ok-bg);color:var(--teal-dark);border:1px solid var(--line)}
+  .badge.warn{background:var(--warn-bg);color:var(--warn-ink)}
+  .badge.danger{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red)}
+  .human-at{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:12px;border:1px dashed var(--line);border-radius:14px;padding:10px 14px;color:var(--muted);font-size:13.5px}
+  .human-at .k{font-weight:700;color:var(--muted)}
+  .human-at .v{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:20px;font-weight:600;color:var(--muted)}
+  .human-at .v small{font-size:12.5px}
+
+  .thi-settings{margin-bottom:16px;padding:16px 20px}
+  .thi-settings h2{font-size:16px;margin:0 0 2px}
+  .thi-settings .sub{margin:0 0 12px}
+  .thi-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .seg button{border:none;background:var(--panel2);color:var(--muted);font-family:inherit;font-size:15px;font-weight:700;padding:10px 18px;min-height:44px;cursor:pointer}
+  .seg button.active{background:var(--teal);color:#fff}
+  @media (prefers-color-scheme: dark){.seg button.active{color:#06231f}}
+  .thr{display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:700}
+  .thr .numbox input{width:56px;font-size:19px;min-height:36px}
+  .thr.warn-thr .numbox{border-color:var(--amber)}
+  .thr.danger-thr .numbox{border-color:var(--red)}
+  .thr.low-thr .numbox{border-color:var(--blue)}
+  .thi-hint{font-size:13px;color:var(--muted);margin:10px 0 0}
+  .thi-hint.bad{color:var(--red);font-weight:700}
+  .thi-hint a,.notes a{color:var(--teal-dark);text-underline-offset:2px}
+  .low-alert{display:none;margin-top:12px;border:1px solid var(--blue);border-radius:14px;padding:12px 16px;font-size:14.5px;background:color-mix(in srgb,var(--blue) 10%,var(--panel2))}
+  .low-alert.show{display:block}
+  .low-alert b{color:var(--blue)}
+  .loc .low-alert{font-size:13.5px;padding:10px 12px}
 
   .interp{margin-top:14px;background:var(--ok-bg);border-radius:14px;padding:14px 16px;font-size:14.5px}
   .interp p{margin:0 0 6px} .interp p:last-child{margin-bottom:0}
@@ -138,6 +169,11 @@
   th:first-child,td:first-child{text-align:left}
   tr.bad td{color:var(--red)}
   tr.flagged td:last-child{color:var(--warn-ink);font-weight:700}
+  td.thi-cell{font-weight:700}
+  td.thi-cell.warn{color:var(--amber)}
+  td.thi-cell.danger{color:var(--red)}
+  .batch-note{display:none;background:var(--warn-bg);color:var(--warn-ink);border-radius:12px;padding:10px 14px;font-size:13.5px;margin-top:12px}
+  .batch-note.show{display:block}
   .batch-msg{font-size:13.5px;color:var(--muted);margin-top:10px}
   @media (max-width:480px){
     table{font-size:12.5px} th,td{padding:6px 3px}
@@ -172,6 +208,12 @@
   .dres .v{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:24px;font-weight:600;line-height:1.2}
   .dres .v small{font-size:13px;color:var(--muted)}
   .dres.key .v{color:var(--loc)}
+  .dres.thi-row .k{color:var(--ink);font-weight:700}
+  .dres.thi-row .v{color:var(--teal-dark)}
+  .dres.thi-row.warn .v{color:var(--amber)}
+  .dres.thi-row.danger .v{color:var(--red)}
+  .dres.human .v{font-size:18px;color:var(--muted)}
+  .dres .badge{margin-left:0}
   .eff{
     margin-top:14px;background:var(--ok-bg);border-radius:16px;padding:18px;
     display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 28px;align-items:center;
@@ -208,9 +250,32 @@
 <body>
 <div class="wrap">
   <div class="lead">
-    <h1>輸入溫溼度與風速，即時換算</h1>
-    <p>拖動滑桿或直接打數字，濕球溫度、露點溫度與預估體感溫度會自動更新。中段有戶外／舍內對照，可直接看水簾降溫效率；下方還有批次計算，可一次貼上多筆感測器資料。</p>
+    <h1>豬舍溫溼度判讀：先看 THI</h1>
+    <p>輸入舍內（豬隻高度）的溫度與相對濕度，即時算出豬隻熱緊迫指標 THI、濕球與露點溫度。THI 門檻與低溫提醒可依豬別與場內標準自訂；中段有戶外／舍內對照看水簾效率，下方有批次計算。</p>
   </div>
+
+  <section class="panel thi-settings" aria-label="THI 門檻與低溫提醒設定">
+    <h2>判讀設定（THI 熱緊迫＋低溫提醒）</h2>
+    <p class="sub">選豬別帶入預設門檻，也可以直接改數字，用場內標準判讀。單組、雙欄（舍內）與批次計算共用這組設定。THI 只判熱緊迫；低溫保溫另看乾球溫度，用右邊的低溫提醒門檻判讀。</p>
+    <div class="thi-row">
+      <div class="seg" role="group" aria-label="豬別">
+        <button type="button" data-pig="sow" class="active">母豬</button>
+        <button type="button" data-pig="nursery">保育</button>
+        <button type="button" data-pig="finisher">肉豬</button>
+      </div>
+      <label class="thr warn-thr" for="thiWarn">警戒 THI ≥
+        <span class="numbox"><input id="thiWarn" type="number" inputmode="decimal" step="1" value="74" aria-label="THI 警戒門檻"></span>
+      </label>
+      <label class="thr danger-thr" for="thiDanger">危險 THI ≥
+        <span class="numbox"><input id="thiDanger" type="number" inputmode="decimal" step="1" value="79" aria-label="THI 危險門檻"></span>
+      </label>
+      <label class="thr low-thr" for="lowTemp">低溫提醒 乾球 &lt;
+        <span class="numbox"><input id="lowTemp" type="number" inputmode="decimal" step="0.5" value="18" aria-label="低溫提醒門檻（攝氏）"><span class="unit">°C</span></span>
+      </label>
+      <span class="badge" id="thiCustom" hidden>已自訂門檻</span>
+    </div>
+    <p class="thi-hint" id="thiHint"></p>
+  </section>
 
   <div class="grid">
     <!-- 輸入 -->
@@ -238,7 +303,7 @@
 
       <div class="ctl">
         <div class="ctl-head">
-          <label for="vNum">風速<small>影響體感溫度；室內約 0.2–0.5</small></label>
+          <label for="vNum">風速<small>只影響人體體感，不改變 THI；豬隻位置實測值</small></label>
           <div class="numbox"><input id="vNum" type="number" inputmode="decimal" step="0.1" value="1.0" aria-label="風速（公尺每秒）"><span class="unit">m/s</span></div>
         </div>
         <input id="vRange" type="range" min="0" max="15" step="0.1" value="1" aria-label="風速滑桿">
@@ -270,6 +335,11 @@
       <p class="sub" id="echoLine">—</p>
 
       <div class="results" aria-live="polite">
+        <div class="rcard thi" id="thiCard">
+          <div class="name">THI 溫溼度指數<span class="badge" id="thiBadge">—</span></div>
+          <div class="val"><span id="rTHI">—</span></div>
+          <p class="note" id="thiNote">豬隻熱緊迫指標（未含風速）</p>
+        </div>
         <div class="rcard wet">
           <div class="name">濕球溫度 <span class="sym">T<sub>wb</sub></span></div>
           <div class="val"><span id="rWet">—</span><small> °C</small></div>
@@ -280,12 +350,15 @@
           <div class="val"><span id="rDew">—</span><small> °C</small></div>
           <p class="note">空氣冷到這個溫度開始結露</p>
         </div>
-        <div class="rcard feel">
-          <div class="name">預估體感溫度 <span class="sym">AT</span></div>
-          <div class="val"><span id="rFeel">—</span><small> °C</small></div>
-          <p class="note">含濕度與風速，陰影下的人體感受</p>
-        </div>
       </div>
+
+      <div class="human-at">
+        <span class="k">人體預估體感溫度（非豬隻指標）</span>
+        <span class="v"><span id="rFeel">—</span><small> °C</small></span>
+        <span>澳洲氣象局人體公式，含風速；風速加大只會降低這個數字，不會改變 THI，不能用來判讀豬隻冷卻。</span>
+      </div>
+
+      <div class="low-alert" id="lowAlert" role="alert"></div>
 
       <div class="interp" id="interp" aria-live="polite"></div>
 
@@ -295,14 +368,14 @@
           <div class="marker" id="mDew" style="border-color:#2563eb" title="露點"></div>
           <div class="marker" id="mWet" style="border-color:#0e7c72" title="濕球"></div>
           <div class="marker" id="mDry" style="border-color:#374151" title="乾球"></div>
-          <div class="marker" id="mFeel" style="border-color:#d97706" title="體感"></div>
+          <div class="marker" id="mFeel" style="border-color:#d97706" title="人體體感（非豬隻指標）"></div>
         </div>
         <div class="scale-labels"><span id="scaleMin">—</span><span id="scaleMax">—</span></div>
         <div class="legend">
           <span><i style="background:#2563eb"></i>露點 <b id="lDew">—</b></span>
           <span><i style="background:#0e7c72"></i>濕球 <b id="lWet">—</b></span>
           <span><i style="background:#374151"></i>乾球 <b id="lDry">—</b></span>
-          <span><i style="background:#d97706"></i>體感 <b id="lFeel">—</b></span>
+          <span><i style="background:#d97706"></i>人體體感（非豬隻） <b id="lFeel">—</b></span>
         </div>
       </div>
 
@@ -323,9 +396,9 @@
           <p class="d">每立方公尺空氣含水量</p>
         </div>
         <div class="stat">
-          <div class="k">溫溼度指數 THI</div>
-          <div class="v"><span id="sTHI">—</span></div>
-          <p class="d">畜舍熱緊迫常用指標（未含風速）</p>
+          <div class="k">結露溫差（T − T<sub>d</sub>）</div>
+          <div class="v"><span id="sDewGap">—</span> <small>°C</small></div>
+          <p class="d">差越小，表面越容易結露</p>
         </div>
       </div>
     </section>
@@ -364,10 +437,10 @@
           <input id="oVR" type="range" min="0" max="15" step="0.1" value="2" aria-label="戶外風速滑桿">
         </div>
         <div class="dres-list">
+          <div class="dres thi-row" id="oThiRow"><span class="k">THI（豬隻熱緊迫） <span class="badge" id="oThiBadge">—</span></span><span class="v"><span id="oTHI">—</span></span></div>
           <div class="dres key"><span class="k">濕球溫度</span><span class="v"><span id="oWet">—</span><small> °C</small></span></div>
           <div class="dres"><span class="k">露點溫度</span><span class="v"><span id="oDew">—</span><small> °C</small></span></div>
-          <div class="dres"><span class="k">體感溫度</span><span class="v"><span id="oFeel">—</span><small> °C</small></span></div>
-          <div class="dres"><span class="k">THI</span><span class="v"><span id="oTHI">—</span></span></div>
+          <div class="dres human"><span class="k">人體預估體感（非豬隻指標）</span><span class="v"><span id="oFeel">—</span><small> °C</small></span></div>
         </div>
       </div>
 
@@ -398,11 +471,12 @@
           <input id="iVR" type="range" min="0" max="15" step="0.1" value="1.2" aria-label="舍內風速滑桿">
         </div>
         <div class="dres-list">
+          <div class="dres thi-row" id="iThiRow"><span class="k">THI（豬隻熱緊迫） <span class="badge" id="iThiBadge">—</span></span><span class="v"><span id="iTHI">—</span></span></div>
           <div class="dres key"><span class="k">濕球溫度</span><span class="v"><span id="iWet">—</span><small> °C</small></span></div>
           <div class="dres"><span class="k">露點溫度</span><span class="v"><span id="iDew">—</span><small> °C</small></span></div>
-          <div class="dres"><span class="k">體感溫度</span><span class="v"><span id="iFeel">—</span><small> °C</small></span></div>
-          <div class="dres"><span class="k">THI</span><span class="v"><span id="iTHI">—</span></span></div>
+          <div class="dres human"><span class="k">人體預估體感（非豬隻指標）</span><span class="v"><span id="iFeel">—</span><small> °C</small></span></div>
         </div>
+        <div class="low-alert" id="iLowAlert" role="alert"></div>
       </div>
     </div>
 
@@ -426,17 +500,17 @@
     <section class="panel chartbox" aria-label="濕度變化曲線">
       <h2>濕度變高時，會發生什麼事</h2>
       <p class="sub" id="chartSub">固定目前的溫度與風速，只改變相對濕度。</p>
-      <svg id="chart" viewBox="0 0 520 300" role="img" aria-label="濕球溫度與體感溫度隨相對濕度變化的曲線圖"></svg>
+      <svg id="chart" viewBox="0 0 520 300" role="img" aria-label="濕球溫度與人體預估體感溫度隨相對濕度變化的曲線圖"></svg>
       <div class="chart-legend">
         <span><i style="background:var(--teal)"></i>濕球溫度</span>
-        <span><i style="background:var(--amber)"></i>預估體感溫度</span>
+        <span><i style="background:var(--amber)"></i>人體預估體感溫度（非豬隻指標）</span>
         <span><i style="background:var(--blue)"></i>露點溫度</span>
       </div>
     </section>
 
     <section class="panel" aria-label="批次計算">
       <h2>批次計算</h2>
-      <p class="sub">每行一筆，格式：<b>溫度, 濕度, 風速</b>（風速可省略，省略時用上方風速）。可直接從 Excel 貼上三欄資料。</p>
+      <p class="sub">每行一筆，格式：<b>溫度, 濕度, 風速</b>（風速可省略，省略時用上方風速）。可直接從 Excel 貼上三欄資料；濕度若是 0–1 小數格式（例如 0.75），整批會自動換算成百分比並提示。</p>
       <textarea id="batchIn" spellcheck="false" aria-label="批次輸入，每行一筆溫度濕度風速">30, 70, 1.0
 28, 85, 1.2
 26, 80, 0.8
@@ -447,6 +521,7 @@
         <button class="btn ghost" id="batchCsv">下載 CSV</button>
         <button class="btn ghost" id="batchCopy">複製結果</button>
       </div>
+      <div class="batch-note" id="batchNote" role="status"></div>
       <div class="batch-out" id="batchOut"></div>
       <p class="batch-msg" id="batchMsg"></p>
     </section>
@@ -457,10 +532,11 @@
     <ul>
       <li><b>露點溫度</b>：Magnus 近似式，常數 17.625 / 243.04。相對濕度須大於 0，RH = 0 時露點無定義。</li>
       <li><b>濕球溫度</b>：物理迭代法（二分法反解乾濕球平衡式 <code>e = e<sub>s</sub>(T<sub>wb</sub>) − γ(T − T<sub>wb</sub>)</code>，γ = 0.00066 × 氣壓），高濕區比經驗式穩定；結果恆滿足 露點 ≤ 濕球 ≤ 乾球。</li>
-      <li><b>預估體感溫度</b>：澳洲氣象局（Bureau of Meteorology）apparent temperature 公式（Steadman 模型）：<code>AT = T + 0.33e − 0.70v − 4.00</code>，其中 e 為水蒸氣壓（hPa）、v 為風速（m/s）。此為陰影下、輕裝活動的人體感受估計，不含日照輻射；大太陽下實際感受會更高。</li>
-      <li><b>THI</b>：<code>(1.8T + 32) − (0.55 − 0.0055·RH)(1.8T − 26)</code>，僅由溫溼度決定，不同物種與生長階段的熱緊迫門檻不同，請依場內標準判讀。</li>
+      <li><b>人體預估體感溫度（非豬隻指標）</b>：澳洲氣象局（Bureau of Meteorology）apparent temperature 公式（Steadman 模型）：<code>AT = T + 0.33e − 0.70v − 4.00</code>，其中 e 為水蒸氣壓（hPa）、v 為風速（m/s）。此為陰影下、輕裝活動的人體感受估計，不含日照輻射；風速只降低 AT、不改變 THI，不要用 AT 下降幅度判讀豬隻冷卻。</li>
+      <li><b>THI（豬隻熱緊迫主判讀）</b>：<code>(1.8T + 32) − (0.55 − 0.0055·RH)(1.8T − 26)</code>，僅由溫溼度決定、未含風速。母豬預設警戒 74／危險 79、肉豬（生長肥育豬）預設警戒 72／危險 77，依 <a href="https://ohioline.osu.edu/factsheet/AEX-151" target="_blank" rel="noopener">Ohio State Extension AEX-151</a>（St-Pierre et al. 2003）分級：生長肥育豬 THI 72 起熱緊迫、77 起危險、82 起緊急。保育預設 78／84 只是<b>自訂起點</b>，未對應階段別文獻分級，請依場內標準調整。不同 THI 公式數值不可互套門檻；門檻可在上方設定區修改，單組、雙欄與批次判讀會同步更新。</li>
+      <li><b>低溫提醒</b>：THI 只判熱緊迫，冬天 THI 顯示「正常」不代表溫度夠。頁面另設可自訂的低溫門檻（乾球溫度），單組／舍內／批次的乾球溫度低於門檻時顯示保溫提醒。預設值（母豬 18 °C、保育 26 °C、肉豬 18 °C）只是<b>自訂起點</b>，不是文獻或官方標準，請依豬隻日齡、體重與場內標準調整；切換豬別時會帶入該豬別的起點。</li>
       <li><b>水簾降溫效率</b>：<code>(戶外乾球 − 舍內乾球) ÷ (戶外乾球 − 戶外濕球) × 100%</code>。分母是蒸發冷卻理論上最多能降的幅度，舍內溫度與戶外濕球的差距就是還沒用掉的空間。戶外接近飽和（濕球壓差小於 0.5 °C）時分母太小，效率數字會失真，頁面會改為不判讀；效率超過 100% 表示舍內已低於戶外濕球，通常是兩處量測時間或位置不一致，或有水簾以外的降溫，先查感測器再下結論。</li>
-      <li><b>感測器防呆</b>：RH ≥ 98% 時標記「近飽和」，水簾舍常見感測器結露或卡死，建議先查感測器再採信數值；批次計算也會標出無效列。</li>
+      <li><b>感測器防呆</b>：RH ≥ 98% 時標記「近飽和」，水簾舍常見感測器結露或卡死，建議先查感測器再採信數值；批次計算也會標出無效列。批次濕度若整批最大值 ≤ 1，判定為 0–1 小數格式，自動乘以 100 換算並在結果上方提示，避免把 0.75 誤算成 0.75%。</li>
     </ul>
   </section>
 </div>
@@ -505,6 +581,55 @@
     };
   }
   function fmt(x, d){ return (x == null || !isFinite(x)) ? "—" : x.toFixed(d == null ? 1 : d); }
+
+  /* ---------- THI 門檻（可自訂） ---------- */
+  var PIGS = {
+    sow:      { label: "母豬", warn: 74, danger: 79, low: 18 },
+    nursery:  { label: "保育", warn: 78, danger: 84, low: 26 },
+    finisher: { label: "肉豬", warn: 72, danger: 77, low: 18 }
+  };
+  var AEX151 = "<a href='https://ohioline.osu.edu/factsheet/AEX-151' target='_blank' rel='noopener'>Ohio State Extension AEX-151</a>（St-Pierre et al. 2003）";
+  function pigHint(){
+    var def = PIGS[pigType], head;
+    if (pigType === "finisher")
+      head = "肉豬預設警戒 72／危險 77，來源：" + AEX151 + "——生長肥育豬 THI 72 起熱緊迫、77 起危險、82 起緊急（本頁危險門檻取 77，THI ≥ 82 屬緊急，請立即處置）。";
+    else if (pigType === "sow")
+      head = "母豬預設警戒 74／危險 79，與 " + AEX151 + " 的分級一致。";
+    else
+      head = "保育預設警戒 78／危險 84 是自訂起點，未對應階段別文獻分級，請依場內標準調整，不要當作文獻常見分級。";
+    return head + "低溫提醒預設 " + def.low + " °C 也是自訂起點（非文獻或官方標準），依日齡與場內標準修改。不同 THI 公式算出的數值不可直接套用別人的門檻。";
+  }
+  function lowSettings(){
+    var low = parseFloat($("lowTemp").value);
+    return { low: low, valid: isFinite(low) && low >= -10 && low <= 40 };
+  }
+  function isLow(t){
+    var s = lowSettings();
+    return s.valid && t < s.low;
+  }
+  function lowAlertHtml(t, where){
+    var s = lowSettings();
+    return "<b>低溫提醒：</b>" + where + "乾球 " + fmt(t) + " °C，低於自訂門檻 " + fmt(s.low) +
+      " °C（" + PIGS[pigType].label + "）。THI 只判熱緊迫、低溫保溫另看乾球溫度——請檢查保溫設備、進氣賊風與豬隻躺臥行為。";
+  }
+  var pigType = "sow";
+  function thiSettings(){
+    var warn = parseFloat($("thiWarn").value), danger = parseFloat($("thiDanger").value);
+    return { warn: warn, danger: danger, valid: isFinite(warn) && isFinite(danger) && warn < danger };
+  }
+  function thiBand(v){
+    var s = thiSettings();
+    if (!s.valid) return { key: "warn", label: "門檻待修正" };
+    if (v >= s.danger) return { key: "danger", label: "危險" };
+    if (v >= s.warn)   return { key: "warn",   label: "警戒" };
+    return { key: "ok", label: "正常" };
+  }
+  function thiAdvice(band){
+    if (band.key === "danger") return "已達危險門檻，優先確認水簾供水、風機與風速，並觀察豬隻呼吸與採食。";
+    if (band.key === "warn")   return "已達警戒門檻，留意通風與降溫設備是否正常運轉。";
+    if (band.key === "ok")     return "在目前門檻下屬正常範圍。";
+    return "請先修正上方 THI 門檻（警戒須小於危險）。";
+  }
 
   /* ---------- 判讀文字 ---------- */
   function feelBand(at){
@@ -573,6 +698,17 @@
     $("rWet").textContent = fmt(r.twb);
     $("rDew").textContent = fmt(r.td);
     $("rFeel").textContent = fmt(r.at);
+    var band = thiBand(r.thi), ts = thiSettings();
+    $("rTHI").textContent = fmt(r.thi);
+    var badge = $("thiBadge");
+    badge.textContent = band.label;
+    badge.className = "badge" + (band.key === "ok" ? "" : " " + band.key);
+    $("thiCard").className = "rcard thi" + (band.key === "ok" ? "" : " thi-" + band.key);
+    $("thiNote").textContent = "豬隻熱緊迫指標 · " + PIGS[pigType].label +
+      (ts.valid ? " · 警戒 ≥ " + fmt(ts.warn, 0) + "、危險 ≥ " + fmt(ts.danger, 0) : "") + "（未含風速）";
+    var lowBox = $("lowAlert");
+    if (isLow(r.t)){ lowBox.innerHTML = lowAlertHtml(r.t, ""); lowBox.classList.add("show"); }
+    else { lowBox.innerHTML = ""; lowBox.classList.remove("show"); }
 
     var dep = r.t - r.twb;
     var flags = "";
@@ -580,8 +716,10 @@
     if (r.t - r.td < 2) flags += "<p class='flag'>⚠ 乾球與露點只差 " + fmt(r.t - r.td) + " °C，表面溫度稍低就容易結露。</p>";
 
     $("interp").innerHTML =
-      "<p>體感約 <b>" + fmt(r.at) + " °C</b>（" + feelBand(r.at) + "）；露點 " + fmt(r.td) + " °C，屬於「" + dewBand(r.td) + "」。</p>" +
-      "<p>濕球壓差 <b>" + fmt(dep) + " °C</b>：" + depBand(dep) + "。</p>" + flags;
+      "<p><b>THI " + fmt(r.thi) + "（" + PIGS[pigType].label + "：" + band.label + "）</b>。" + thiAdvice(band) +
+        (isLow(r.t) ? "但 THI 只判熱緊迫，乾球已低於低溫門檻，請看上方保溫提醒。" : "") + "</p>" +
+      "<p>濕球壓差 <b>" + fmt(dep) + " °C</b>：" + depBand(dep) + "；露點 " + fmt(r.td) + " °C，屬於「" + dewBand(r.td) + "」。</p>" +
+      "<p>人體預估體感約 " + fmt(r.at) + " °C（" + feelBand(r.at) + "），僅供人員感受參考，不是豬隻指標。</p>" + flags;
 
     // 溫度尺
     var vals = [r.td, r.twb, r.t, r.at];
@@ -604,7 +742,7 @@
     $("sDepNote").textContent = depBand(dep);
     $("sE").textContent = fmt(r.e);
     $("sAH").textContent = fmt(r.ah);
-    $("sTHI").textContent = fmt(r.thi);
+    $("sDewGap").textContent = fmt(r.t - r.td);
 
     drawChart(r, x.p);
   }
@@ -678,17 +816,39 @@
     var defV = isFinite(x.v) ? x.v : 0;
     var p = (isFinite(x.p) && x.p >= 700 && x.p <= 1100) ? x.p : 1013.25;
     var lines = $("batchIn").value.split(/\r?\n/);
-    batchRows = [];
-    var html = "<table><thead><tr><th>乾球 °C</th><th>RH %</th><th class='hide-sm'>風速</th><th>濕球 °C</th><th>露點 °C</th><th>體感 °C</th><th>備註</th></tr></thead><tbody>";
-    var nOk = 0, nBad = 0, nFlag = 0;
 
+    // 先解析全部列，再判斷濕度單位：整批 RH 最大值 ≤ 1 視為 0–1 小數格式
+    var parsed = [];
     lines.forEach(function(raw){
       var line = raw.trim();
       if (!line) return;
       var parts = line.split(/[\s,;\t]+/).filter(Boolean);
       var t = parseFloat(parts[0]), rh = parseFloat(parts[1]);
-      var v = parts.length >= 3 ? parseFloat(parts[2]) : defV;
       if (!isFinite(t) && !isFinite(rh)) return; // 表頭列直接略過
+      parsed.push({ parts: parts, t: t, rh: rh,
+                    v: parts.length >= 3 ? parseFloat(parts[2]) : defV });
+    });
+    var rhVals = parsed.map(function(r){ return r.rh; }).filter(isFinite);
+    var rhMax = rhVals.length ? Math.max.apply(null, rhVals) : NaN;
+    var decimalRh = isFinite(rhMax) && rhMax > 0 && rhMax <= 1;
+    if (decimalRh) parsed.forEach(function(r){ if (isFinite(r.rh)) r.rh = r.rh * 100; });
+
+    var note = $("batchNote");
+    if (decimalRh){
+      note.textContent = "⚠ 偵測到濕度為 0–1 小數格式（整批最大值 " + rhMax + "），已自動乘以 100 換算為百分比（例如 0.75 → 75%）再計算；原始輸入未被改動。";
+      note.classList.add("show");
+    } else {
+      note.textContent = "";
+      note.classList.remove("show");
+    }
+
+    batchRows = [];
+    var ts = thiSettings();
+    var html = "<table><thead><tr><th>乾球 °C</th><th>RH %</th><th class='hide-sm'>風速</th><th>濕球 °C</th><th>露點 °C</th><th>THI</th><th>判讀</th><th class='hide-sm'>人體體感 °C</th><th>備註</th></tr></thead><tbody>";
+    var nOk = 0, nBad = 0, nFlag = 0, nWarn = 0, nDanger = 0, nLow = 0;
+
+    parsed.forEach(function(row){
+      var t = row.t, rh = row.rh, v = row.v, parts = row.parts;
       var problem = "";
       if (!isFinite(t) || !isFinite(rh) || !isFinite(v)) problem = "格式錯誤";
       else if (t < -40 || t > 60) problem = "溫度超出範圍";
@@ -697,18 +857,28 @@
 
       if (problem){
         nBad++;
-        batchRows.push({ t: parts[0] || "", rh: parts[1] || "", v: parts[2] || "", twb: "", td: "", at: "", note: problem });
-        html += "<tr class='bad'><td>" + esc(parts[0] || "—") + "</td><td>" + esc(parts[1] || "—") + "</td><td class='hide-sm'>" + esc(parts[2] || "—") +
-                "</td><td>—</td><td>—</td><td>—</td><td>" + problem + "</td></tr>";
+        batchRows.push({ t: parts[0] || "", rh: isFinite(rh) ? +rh.toFixed(1) : (parts[1] || ""), v: parts[2] || "",
+                         twb: "", td: "", thi: "", band: "", at: "", note: problem });
+        html += "<tr class='bad'><td>" + esc(parts[0] || "—") + "</td><td>" + esc(isFinite(rh) ? fmt(rh, 0) : (parts[1] || "—")) + "</td><td class='hide-sm'>" + esc(parts[2] || "—") +
+                "</td><td>—</td><td>—</td><td>—</td><td>—</td><td class='hide-sm'>—</td><td>" + problem + "</td></tr>";
         return;
       }
       var r = calc(t, rh, v, p);
-      var note = rh >= 98 ? "近飽和，查感測器" : "";
-      if (note) nFlag++;
+      var band = thiBand(r.thi);
+      if (band.key === "warn") nWarn++;
+      if (band.key === "danger") nDanger++;
+      var notes = [];
+      if (rh >= 98) notes.push("近飽和，查感測器");
+      if (isLow(t)){ notes.push("低溫提醒"); nLow++; }
+      var rowNote = notes.join("；");
+      if (rh >= 98) nFlag++;
       nOk++;
-      batchRows.push({ t: t, rh: rh, v: v, twb: +r.twb.toFixed(2), td: +r.td.toFixed(2), at: +r.at.toFixed(2), note: note });
-      html += "<tr" + (note ? " class='flagged'" : "") + "><td>" + fmt(t) + "</td><td>" + fmt(rh, 0) + "</td><td class='hide-sm'>" + fmt(v) +
-              "</td><td>" + fmt(r.twb) + "</td><td>" + fmt(r.td) + "</td><td>" + fmt(r.at) + "</td><td>" + (note || "OK") + "</td></tr>";
+      batchRows.push({ t: t, rh: +rh.toFixed(1), v: v, twb: +r.twb.toFixed(2), td: +r.td.toFixed(2),
+                       thi: +r.thi.toFixed(1), band: band.label, at: +r.at.toFixed(2), note: rowNote });
+      html += "<tr" + (rowNote ? " class='flagged'" : "") + "><td>" + fmt(t) + "</td><td>" + fmt(rh, 0) + "</td><td class='hide-sm'>" + fmt(v) +
+              "</td><td>" + fmt(r.twb) + "</td><td>" + fmt(r.td) +
+              "</td><td class='thi-cell " + band.key + "'>" + fmt(r.thi) + "</td><td class='thi-cell " + band.key + "'>" + band.label +
+              "</td><td class='hide-sm'>" + fmt(r.at) + "</td><td>" + (rowNote || "OK") + "</td></tr>";
     });
 
     html += "</tbody></table>";
@@ -718,15 +888,25 @@
       return;
     }
     $("batchOut").innerHTML = html;
-    $("batchMsg").textContent = "完成 " + nOk + " 筆" +
-      (nFlag ? "，其中 " + nFlag + " 筆近飽和（RH ≥ 98%）已標記" : "") +
+    $("batchMsg").textContent = "完成 " + nOk + " 筆（" + PIGS[pigType].label +
+      (ts.valid ? "，警戒 ≥ " + fmt(ts.warn, 0) + "、危險 ≥ " + fmt(ts.danger, 0) : "，門檻待修正") + "）" +
+      (nDanger ? "，THI 危險 " + nDanger + " 筆" : "") +
+      (nWarn ? "，THI 警戒 " + nWarn + " 筆" : "") +
+      (nLow ? "，低溫提醒 " + nLow + " 筆（乾球 < " + fmt(lowSettings().low) + " °C）" : "") +
+      (decimalRh ? "；濕度已由小數格式換算" : "") +
+      (nFlag ? "，" + nFlag + " 筆近飽和（RH ≥ 98%）已標記" : "") +
       (nBad ? "，" + nBad + " 筆無效已標紅" : "") + "。";
   }
   function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 
   function batchCsvText(){
-    var rows = [["乾球溫度_C", "相對濕度_pct", "風速_m_s", "濕球溫度_C", "露點溫度_C", "預估體感溫度_C", "備註"]];
-    batchRows.forEach(function(r){ rows.push([r.t, r.rh, r.v, r.twb, r.td, r.at, r.note]); });
+    var ts = thiSettings();
+    var ls = lowSettings();
+    var rows = [["乾球溫度_C", "相對濕度_pct", "風速_m_s", "濕球溫度_C", "露點溫度_C", "THI", "THI判讀", "豬別", "警戒門檻", "危險門檻", "低溫提醒門檻_C", "人體預估體感溫度_C_非豬隻指標", "備註"]];
+    batchRows.forEach(function(r){
+      rows.push([r.t, r.rh, r.v, r.twb, r.td, r.thi, r.band, PIGS[pigType].label,
+                 ts.valid ? ts.warn : "", ts.valid ? ts.danger : "", ls.valid ? ls.low : "", r.at, r.note]);
+    });
     return rows.map(function(r){ return r.join(","); }).join("\n");
   }
 
@@ -761,9 +941,11 @@
   /* ---------- 戶外／舍內對照 ---------- */
   var dualLocs = {
     outdoor: { t: $("oT"), rh: $("oRH"), v: $("oV"), tr: $("oTR"), rhr: $("oRHR"), vr: $("oVR"),
-               wet: $("oWet"), dew: $("oDew"), feel: $("oFeel"), thi: $("oTHI") },
+               wet: $("oWet"), dew: $("oDew"), feel: $("oFeel"), thi: $("oTHI"),
+               thiRow: $("oThiRow"), thiBadge: $("oThiBadge") },
     indoor:  { t: $("iT"), rh: $("iRH"), v: $("iV"), tr: $("iTR"), rhr: $("iRHR"), vr: $("iVR"),
-               wet: $("iWet"), dew: $("iDew"), feel: $("iFeel"), thi: $("iTHI") }
+               wet: $("iWet"), dew: $("iDew"), feel: $("iFeel"), thi: $("iTHI"),
+               thiRow: $("iThiRow"), thiBadge: $("iThiBadge") }
   };
 
   function effBand(eff){
@@ -807,11 +989,18 @@
       loc.dew.textContent = fmt(r.td);
       loc.feel.textContent = fmt(r.at);
       loc.thi.textContent = fmt(r.thi);
+      var band = thiBand(r.thi);
+      loc.thiBadge.textContent = PIGS[pigType].label + "：" + band.label;
+      loc.thiBadge.className = "badge" + (band.key === "ok" ? "" : " " + band.key);
+      loc.thiRow.className = "dres thi-row" + (band.key === "ok" ? "" : " " + band.key);
     }
     var ro = calc(o.t, o.rh, o.v, p);
     var ri = calc(i.t, i.rh, i.v, p);
     syncAndFill(dualLocs.outdoor, o, ro);
     syncAndFill(dualLocs.indoor, i, ri);
+    var iLowBox = $("iLowAlert");
+    if (isLow(ri.t)){ iLowBox.innerHTML = lowAlertHtml(ri.t, "舍內"); iLowBox.classList.add("show"); }
+    else { iLowBox.innerHTML = ""; iLowBox.classList.remove("show"); }
 
     var flags = [];
     if (o.rh >= 98) flags.push("戶外相對濕度 ≥ 98%（近飽和），先確認感測器是否結露或卡死");
@@ -855,7 +1044,43 @@
     });
   });
 
-  update();
+  /* ---------- THI 設定事件 ---------- */
+  function refreshThi(){
+    var ts = thiSettings(), ls = lowSettings(), def = PIGS[pigType];
+    var custom = ts.warn !== def.warn || ts.danger !== def.danger || ls.low !== def.low;
+    $("thiCustom").hidden = !custom;
+    var hint = $("thiHint");
+    if (!ts.valid){
+      hint.textContent = "⚠ THI 門檻設定有誤：警戒門檻必須小於危險門檻，修正前判讀會顯示「門檻待修正」。";
+      hint.classList.add("bad");
+    } else if (!ls.valid){
+      hint.textContent = "⚠ 低溫提醒門檻設定有誤：請輸入 −10 至 40 °C 的數字，修正前不顯示低溫提醒。";
+      hint.classList.add("bad");
+    } else {
+      hint.innerHTML = pigHint();
+      hint.classList.remove("bad");
+    }
+    update();
+    updateDual();
+    runBatch();
+  }
+  document.querySelectorAll("[data-pig]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      pigType = btn.getAttribute("data-pig");
+      document.querySelectorAll("[data-pig]").forEach(function(b){
+        b.classList.toggle("active", b === btn);
+      });
+      $("thiWarn").value = PIGS[pigType].warn;
+      $("thiDanger").value = PIGS[pigType].danger;
+      $("lowTemp").value = PIGS[pigType].low;
+      refreshThi();
+    });
+  });
+  $("thiWarn").addEventListener("input", refreshThi);
+  $("thiDanger").addEventListener("input", refreshThi);
+  $("lowTemp").addEventListener("input", refreshThi);
+
+  refreshThi();
   updateDual();
   runBatch();
 })();
